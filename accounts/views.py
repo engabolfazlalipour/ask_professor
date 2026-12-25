@@ -6,8 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 
 from . import throttle
-from .forms import LoginForm, ProfessorSignUpForm, SettingsForm, StudentSignUpForm
-
+from .forms import LoginForm, normalize_digits, ProfessorSignUpForm, SettingsForm, StudentSignUpForm
 
 def signup(request):
     return render(request, 'accounts/signup.html')
@@ -53,7 +52,7 @@ class ThrottledLoginView(auth_views.LoginView):
     redirect_authenticated_user = True
 
     def post(self, request, *args, **kwargs):
-        if throttle.is_blocked(request, request.POST.get('username', '')):
+        if throttle.is_blocked(request, normalize_digits(request.POST.get('username', ''))):
             ctx = self.get_context_data(form=self.get_form_class()(request), throttled=True)
             resp = self.render_to_response(ctx)
             resp.status_code = 429
@@ -61,9 +60,9 @@ class ThrottledLoginView(auth_views.LoginView):
         return super().post(request, *args, **kwargs)
 
     def form_invalid(self, form):
-        throttle.register_failure(self.request, self.request.POST.get('username', ''))
+        throttle.register_failure(self.request, normalize_digits(self.request.POST.get('username', '')))
         return super().form_invalid(form)
 
     def form_valid(self, form):
-        throttle.reset(self.request, self.request.POST.get('username', ''))
+        throttle.reset(self.request, normalize_digits(self.request.POST.get('username', '')))
         return super().form_valid(form)

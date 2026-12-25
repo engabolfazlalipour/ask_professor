@@ -69,7 +69,13 @@ class Ticket(models.Model):
         self.status = self.WAITING if sender.pk == self.student_id else self.ANSWERED
         self.updated_at = msg.created_at
         self.student_archived = self.professor_archived = False
-        self.save(update_fields=['status', 'updated_at', 'student_archived', 'professor_archived'])
+        # اگر گیرنده تیکت را قبلاً حذف کرده بود، پیام جدید آن را دوباره به صندوقش برمی‌گرداند
+        if sender.pk == self.student_id:
+            self.professor_deleted = False
+        else:
+            self.student_deleted = False
+        self.save(update_fields=['status', 'updated_at', 'student_archived', 'professor_archived',
+                                 'student_deleted', 'professor_deleted'])
         from .push import notify_push
         notify_push(msg)
         return msg

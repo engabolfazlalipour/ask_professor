@@ -37,16 +37,21 @@ class TicketFlow(TestCase):
                                                    'subject': subject, 'body': body, **extra})
 
     # ---------- حساب‌ها ----------
-    def test_student_signup_student_id_optional(self):
-        r = self.client.post(reverse('signup_student'), {'first_name': 'الف', 'last_name': 'ب', 'username': 'newstu',
-                             'password1': 'Zx9!kqpwm2', 'password2': 'Zx9!kqpwm2'})
+    def test_student_signup_national_code_is_password(self):
+        code = '0499370899'
+        r = self.client.post(reverse('signup_student'), {'first_name': 'الف', 'last_name': 'ب', 'national_code': code})
         self.assertEqual(r.status_code, 302)
-        u = User.objects.get(username='newstu')
-        self.assertEqual((u.role, u.student_id, u.is_approved), ('student', '', True))
-        bad = self.client_class().post(reverse('signup_student'), {'first_name': 'a', 'last_name': 'b', 'username': 'x1',
-                                       'student_id': 'abc', 'password1': 'Zx9!kqpwm2', 'password2': 'Zx9!kqpwm2'})
-        self.assertEqual(bad.status_code, 200)
-        self.assertFalse(User.objects.filter(username='x1').exists())
+        u = User.objects.get(username=code)
+        self.assertEqual((u.role, u.is_approved), ('student', True))
+        self.assertTrue(u.check_password(code))
+        # ورود با کد ملی (حتی با ارقام فارسی)
+        r = self.client_class().post(reverse('login'), {'username': '۰۴۹۹۳۷۰۸۹۹', 'password': code})
+        self.assertEqual(r.status_code, 302)
+        # کد ملی نامعتبر یا تکراری
+        for bad in ('1234567890', '0499370898', 'abc', code):
+            r = self.client_class().post(reverse('signup_student'), {'first_name': 'a', 'last_name': 'b', 'national_code': bad})
+            self.assertEqual(r.status_code, 200)
+        self.assertEqual(User.objects.filter(username=code).count(), 1)
 
     def test_ostadyar_email_unique_auto(self):
         a = User.objects.create_user('Ali', password='x')
@@ -57,17 +62,16 @@ class TicketFlow(TestCase):
         self.assertEqual(User.objects.get(pk=a.pk).ostadyar_email, 'ali@ostadyar.local')
 
     def test_professor_needs_approval(self):
-        r = self.client.post(reverse('signup_professor'), {'first_name': 'ا', 'last_name': 'ب', 'username': 'newprof',
-                             'password1': 'Zx9!kqpwm2', 'password2': 'Zx9!kqpwm2'})
+        code = '0013542419'
+        r = self.client.post(reverse('signup_professor'), {'first_name': 'ا', 'last_name': 'ب', 'national_code': code})
         self.assertRedirects(r, reverse('signup_pending'))
-        u = User.objects.get(username='newprof')
+        u = User.objects.get(username=code)
         self.assertFalse(u.is_approved)
-        self.assertFalse(self.client_class().login(username='newprof', password='Zx9!kqpwm2') and False)
-        r = self.client_class().post(reverse('login'), {'username': 'newprof', 'password': 'Zx9!kqpwm2'})
+        r = self.client_class().post(reverse('login'), {'username': code, 'password': code})
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, 'تأیید نشده')
         User.objects.filter(pk=u.pk).update(is_approved=True)
-        r = self.client_class().post(reverse('login'), {'username': 'newprof', 'password': 'Zx9!kqpwm2'})
+        r = self.client_class().post(reverse('login'), {'username': code, 'password': code})
         self.assertEqual(r.status_code, 302)
 
     # ---------- تیکت ----------
@@ -343,7 +347,7 @@ class DeleteAndDeploy(TestCase):
         t.add_message(self.s, 'سلام', attach)
         return t
 
-    def test_delete_only_for_self(self):
+    def test_delete_only_for_self_until_new_message(self):
         t = self.ticket(); s, p = self.cl('stu'), self.cl('prof')
         r = s.post(reverse('ticket_delete', args=[t.pk]), {'next': 'http://evil.com/'})
         self.assertEqual(r['Location'], reverse('inbox'))
@@ -354,7 +358,9 @@ class DeleteAndDeploy(TestCase):
         self.assertEqual(len(p.get(reverse('inbox')).context['tickets']), 1)           # طرف مقابل سالم
         self.assertEqual(p.get(reverse('ticket_detail', args=[t.pk])).status_code, 200)
         p.post(reverse('ticket_detail', args=[t.pk]), {'body': 'پاسخ'})
-        self.assertEqual(len(s.get(reverse('inbox')).context['tickets']), 0)           # پیام جدید برنمی‌گرداند
+        t.refresh_from_db(); self.assertFalse(t.student_deleted)                        # پیام جدید تیکت را برمی‌گرداند
+        self.assertEqual(len(s.get(reverse('inbox')).context['tickets']), 1)
+        self.assertEqual(s.get(reverse('ticket_detail', args=[t.pk])).status_code, 200)
         self.assertEqual(self.cl('other').post(reverse('ticket_delete', args=[t.pk])).status_code, 404)
         self.assertEqual(s.get(reverse('ticket_delete', args=[t.pk])).status_code, 405)
 

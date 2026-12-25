@@ -11,6 +11,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 env = environ.Env(DEBUG=(bool, False))
 DEBUG = env('DEBUG')
 SECRET_KEY = os.environ.get('SECRET_KEY')
+if DEBUG:
+    SECRET_KEY = env("SECRET_KEY")
 
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=["*"])
 CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=[])
