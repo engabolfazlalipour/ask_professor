@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% load jalali %}
+{% block title %}صندوق پشتیبانی{% endblock %}
+{% block content %}
+<h1 class="title">صندوق پشتیبانی <small>گفتگوهای کاربران با ادمین</small></h1>
+<form method="get" class="filters" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="جستجوی نام یا نام کاربری" aria-label="جستجو">
+  <select name="f" aria-label="فیلتر"><option value="">همه گفتگوها</option><option value="unread" {% if only_unread %}selected{% endif %}>فقط نخوانده‌ها</option></select>
+  <button class="btn">اعمال</button>
+</form>
+{% if chats %}
+<div class="list sheet">
+  {% for c in chats %}
+  <article class="srow{% if c.unread %} unread{% endif %}">
+    <div class="who2">{{ c.user.display_name }} <span class="chip">{% if c.user.is_professor %}استاد{% else %}دانشجو{% endif %}</span></div>
+    <div class="subj"><a class="stretch" href="{% url 'support_agent_chat' c.pk %}"><span class="snip">{{ c.last_body|truncatechars:80 }}</span>{% if c.unread %} <span class="badge">{{ c.unread|fa }}</span>{% endif %}</a></div>
+    <div class="tags">{% if c.agent %}<span class="chip">{{ c.agent.display_name }}</span>{% endif %}</div>
+    <time class="when" datetime="{{ c.updated_at|date:'c' }}">{{ c.updated_at|shamsi_short }}</time>
+  </article>
+  {% endfor %}
+</div>
+{% if page.has_other_pages %}
+<nav class="pager" aria-label="صفحه‌بندی">
+  {% if page.has_previous %}<a class="btn" href="?{{ qs_without_page }}&page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+  <span>صفحه {{ page.number|fa }} از {{ page.paginator.num_pages|fa }}</span>
+  {% if page.has_next %}<a class="btn" href="?{{ qs_without_page }}&page={{ page.next_page_number }}">بعدی</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty">{% if q or only_unread %}گفتگویی با این فیلتر پیدا نشد.{% else %}هنوز کسی با پشتیبانی گفتگو نکرده است.{% endif %}</div>
+{% endif %}
+{% endblock %}

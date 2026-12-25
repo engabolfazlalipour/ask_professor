@@ -33,3 +33,9 @@ def shamsi_short(value):
     if v.date() == timezone.localtime().date():
         return v.strftime('%H:%M').translate(_DIGITS)
     return jdatetime.date.fromgregorian(date=v.date()).strftime('%Y/%m/%d').translate(_DIGITS)
+
+
+@register.simple_tag
+def shamsi_year():
+    """سال جاری شمسی با ارقام فارسی."""
+    return str(jdatetime.date.today().year).translate(_DIGITS)

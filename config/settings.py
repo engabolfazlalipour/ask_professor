@@ -3,22 +3,16 @@ import sys
 import tempfile
 from pathlib import Path
 
-import environ
-from django.core.exceptions import ImproperlyConfigured
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-env = environ.Env(DEBUG=(bool, False))
-DEBUG = env('DEBUG')
+DEBUG = os.environ.get('DEBUG') == 'True'
 SECRET_KEY = os.environ.get('SECRET_KEY')
-if DEBUG:
-    SECRET_KEY = env("SECRET_KEY")
 
-ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=["*"])
-CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=[])
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
+CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if o]
 
 # آدرس پنل مدیریت (با اسلش پایانی)
-ADMIN_URL = env('ADMIN_URL', default='admin/')
+ADMIN_URL = os.environ.get('ADMIN_URL', 'admin/')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -29,6 +23,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'tickets',
+    'support',
 ]
 
 MIDDLEWARE = [
@@ -54,19 +49,16 @@ TEMPLATES = [{
         'django.contrib.auth.context_processors.auth',
         'django.contrib.messages.context_processors.messages',
         'tickets.context.sidebar',
+        'support.context.support',
     ]},
 }]
 
-if env('DATABASE_URL', default=''):
-    DATABASES = {'default': env.db('DATABASE_URL')}
-    DATABASES['default']['CONN_MAX_AGE'] = 60
-else:
-    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3'}}
+DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3'}}
 
 # کش فایلی: بین ورکرهای gunicorn مشترک است (برای محدودیت تلاش ورود)
 CACHES = {'default': {
     'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
-    'LOCATION': env('CACHE_DIR', default=str(Path(tempfile.gettempdir()) / 'askprof_cache')),
+    'LOCATION': os.environ.get('CACHE_DIR', str(Path(tempfile.gettempdir()) / 'askprof_cache')),
 }}
 
 if 'test' in sys.argv:
@@ -100,34 +92,34 @@ STORAGES = {
 }
 
 # پیوست‌ها عمومی نیستند و فقط از طریق ویوی attachment (با کنترل دسترسی) داده می‌شوند
-MEDIA_ROOT = Path(env('MEDIA_ROOT', default=str(BASE_DIR / 'media')))
+MEDIA_ROOT = Path(os.environ.get('MEDIA_ROOT', str(BASE_DIR / 'media')))
 ATTACHMENT_MAX_MB = 5
 # اگر پشت nginx هستی و location داخلی /protected-media/ را تنظیم کرده‌ای، فعالش کن
-USE_X_ACCEL_REDIRECT = env.bool('USE_X_ACCEL_REDIRECT', default=False)
+USE_X_ACCEL_REDIRECT = os.environ.get('USE_X_ACCEL_REDIRECT') == 'True'
 
-OSTADYAR_EMAIL_DOMAIN = env('OSTADYAR_EMAIL_DOMAIN', default='ostadyar.local')
+PORSEMAN_EMAIL_DOMAIN = os.environ.get('PORSEMAN_EMAIL_DOMAIN', 'porseman.local')
 
 # اعلان Push
-VAPID_PUBLIC_KEY = env('VAPID_PUBLIC_KEY', default='')
-VAPID_PRIVATE_KEY = env('VAPID_PRIVATE_KEY', default='')
-VAPID_CLAIM_EMAIL = env('VAPID_CLAIM_EMAIL', default='admin@example.com')
+VAPID_PUBLIC_KEY = os.environ.get('VAPID_PUBLIC_KEY', '')
+VAPID_PRIVATE_KEY = os.environ.get('VAPID_PRIVATE_KEY', '')
+VAPID_CLAIM_EMAIL = os.environ.get('VAPID_CLAIM_EMAIL', 'admin@example.com')
 PRESENCE_SECONDS = 40
 
 # محدودیت تلاش ورود
-LOGIN_MAX_FAILS = env.int('LOGIN_MAX_FAILS', default=5)
-LOGIN_LOCK_SECONDS = env.int('LOGIN_LOCK_SECONDS', default=900)
+LOGIN_MAX_FAILS = int(os.environ.get('LOGIN_MAX_FAILS', 5))
+LOGIN_LOCK_SECONDS = int(os.environ.get('LOGIN_LOCK_SECONDS', 900))
 
 # امنیت
-SECURE_COOKIES = env.bool('SECURE_COOKIES', default=not DEBUG)
+SECURE_COOKIES = os.environ.get('SECURE_COOKIES', str(not DEBUG)) == 'True'
 SESSION_COOKIE_SECURE = SECURE_COOKIES
 CSRF_COOKIE_SECURE = SECURE_COOKIES
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
 X_FRAME_OPTIONS = 'DENY'
-SECURE_SSL_REDIRECT = env.bool('SSL_REDIRECT', default=False)
-SECURE_HSTS_SECONDS = env.int('HSTS_SECONDS', default=0)
-BEHIND_PROXY = env.bool('BEHIND_PROXY', default=False)
+SECURE_SSL_REDIRECT = os.environ.get('SSL_REDIRECT') == 'True'
+SECURE_HSTS_SECONDS = int(os.environ.get('HSTS_SECONDS', 0))
+BEHIND_PROXY = os.environ.get('BEHIND_PROXY') == 'True'
 if BEHIND_PROXY:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
@@ -136,5 +128,5 @@ LOGGING = {
     'disable_existing_loggers': False,
     'formatters': {'std': {'format': '%(asctime)s %(levelname)s %(name)s: %(message)s'}},
     'handlers': {'console': {'class': 'logging.StreamHandler', 'formatter': 'std'}},
-    'root': {'handlers': ['console'], 'level': env('LOG_LEVEL', default='INFO')},
+    'root': {'handlers': ['console'], 'level': os.environ.get('LOG_LEVEL', 'INFO')},
 }

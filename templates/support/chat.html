@@ -1,0 +1,49 @@
+{% extends 'base.html' %}{% load jalali %}
+{% block title %}{% if agent_view %}گفتگو با {{ chat.user.display_name }}{% else %}گفتگو با پشتیبانی{% endif %}{% endblock %}
+{% block content %}
+{% if agent_view %}<div class="tbar"><a href="{% url 'support_agent_inbox' %}">→ بازگشت به صندوق پشتیبانی</a></div>{% endif %}
+<div class="chat-head">
+  <span class="chat-ico" aria-hidden="true">{% if agent_view %}🎧{% else %}💬{% endif %}</span>
+  <div>
+    <h1 class="title">{% if agent_view %}{{ chat.user.display_name }}{% else %}گفتگو با پشتیبانی{% endif %}</h1>
+    {% if agent_view %}
+    <p class="meta2">
+      <span>نام کاربری: <bdi dir="ltr">{{ chat.user.username }}</bdi></span>
+      <span>{% if chat.user.is_professor %}استاد{% else %}دانشجو{% endif %}</span>
+      <span>ایمیل استادیار: <bdi dir="ltr">{{ chat.user.ostadyar_email }}</bdi></span>
+      <span>ادمین مسئول: {% if chat.agent %}{{ chat.agent.display_name }}{% else %}تعیین نشده{% endif %}</span>
+    </p>
+    {% else %}<p class="lead">پیام‌های شما فقط برای ادمین‌های سایت نمایش داده می‌شود.</p>{% endif %}
+  </div>
+</div>
+{% if not agent_view and welcome %}<div class="note">{{ welcome|linebreaksbr }}</div>{% endif %}
+<div class="thread" id="thread" data-poll="{{ poll_url }}" data-last="{{ last_id }}">
+  {% for m in msgs %}{% include 'support/message.html' %}{% endfor %}
+</div>
+{% if not msgs %}<div class="empty" id="emptyhint">{% if agent_view %}هنوز پیامی نیست.{% else %}هنوز پیامی نفرستاده‌اید. اولین پیامتان را بنویسید.{% endif %}</div>{% endif %}
+<p id="live" class="sr" role="status" aria-live="polite"></p>
+<form method="post" class="sheet reply tilt-a" id="reply">{% csrf_token %}
+  {% include 'partials/form_fields.html' %}
+  <button class="btn {% if agent_view %}red{% endif %}">ارسال پیام</button>
+</form>
+<script>
+(function () {
+  var th = document.getElementById('thread'), last = +th.dataset.last, url = th.dataset.poll;
+  var box = document.querySelector('#reply textarea');
+  if (last) box && box.scrollIntoView({block: 'end'});
+  setInterval(function () {
+    if (document.hidden) return;
+    fetch(url + '?after=' + last, {credentials: 'same-origin'})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.html) {
+          th.insertAdjacentHTML('beforeend', d.html);
+          last = d.last_id;
+          var h = document.getElementById('emptyhint'); if (h) h.remove();
+          document.getElementById('live').textContent = 'پیام جدید رسید.';
+        }
+      }).catch(function () {});
+  }, 5000);
+})();
+</script>
+{% endblock %}

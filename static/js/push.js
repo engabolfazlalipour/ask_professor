@@ -20,9 +20,21 @@
   function register() {
     return navigator.serviceWorker.register(d.sw, {scope: '/'}).then(function () { return navigator.serviceWorker.ready; });
   }
+  // اگر اشتراک قدیمی با کلید دیگری ساخته شده باشد، پاک و دوباره ساخته می‌شود
+  function sameKey(sub, k) {
+    var cur = sub.options && sub.options.applicationServerKey;
+    if (!cur) return true;
+    var a = new Uint8Array(cur);
+    if (a.length !== k.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== k[i]) return false;
+    return true;
+  }
   function subscribe(reg) {
+    var k = key(d.key);
+    var make = function () { return reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: k}); };
     return reg.pushManager.getSubscription().then(function (sub) {
-      return sub || reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: key(d.key)});
+      if (!sub) return make();
+      return sameKey(sub, k) ? sub : sub.unsubscribe().then(make);
     });
   }
   function send(sub) {
@@ -82,7 +94,7 @@
   }
 
   // حضور: فقط وقتی تب سایت دیده می‌شود و پنجره فعال است، «در سایت» حساب می‌شود
-  function here() { return document.visibilityState === 'visible' && document.hasFocus(); }
+  function here() { return document.visibilityState === 'visible'; }
   function ping() { if (here()) post(d.ping).catch(function () {}); }
   function leave() {
     try {
@@ -103,7 +115,6 @@
     ping();
     setInterval(ping, 15000);
     window.addEventListener('focus', ping);
-    window.addEventListener('blur', leave);
     window.addEventListener('pagehide', leave);
     document.addEventListener('visibilitychange', function () { document.hidden ? leave() : ping(); });
   }

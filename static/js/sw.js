@@ -7,7 +7,7 @@ self.addEventListener('push', function (event) {
   event.waitUntil(
     self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(function (list) {
       // اگر کاربر همین الان در سایت است اعلان نمایش داده نمی‌شود (به‌جز «تست اعلان»)
-      var inSite = list.some(function (c) { return c.visibilityState === 'visible' && c.focused; });
+            var inSite = list.some(function (c) { return c.visibilityState === 'visible'; });
       if (inSite && !d.force) return;
       return self.registration.showNotification(d.title || 'پیام جدید', {
         body: d.body || '',

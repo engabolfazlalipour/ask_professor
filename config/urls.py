@@ -12,5 +12,6 @@ urlpatterns = [
     path('healthz/', healthz, name='healthz'),
     path(settings.ADMIN_URL, admin.site.urls),
     path('', include('accounts.urls')),
+    path('', include('support.urls')),
     path('', include('tickets.urls')),
 ]

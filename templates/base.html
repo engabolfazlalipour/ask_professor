@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}پرسش از استاد{% endblock %}</title>
+<title>{% block title %}پرسمان{% endblock %}</title>
 <link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/footer.css' %}">
 </head>
 <body>
 <div class="wrap">
   <header class="folder-bar">
-    <a class="brand" href="{% url 'inbox' %}">پرسش از استاد</a>
+    <a class="brand" href="{% url 'inbox' %}">پرسمان</a>
     {% if user.is_authenticated %}
       <span class="who">{{ user.display_name }}
         <span class="mail" dir="ltr" title="ایمیل استادیار">{{ user.ostadyar_email }}</span>
+        {% if is_support_agent %}<a href="{% url 'support_agent_inbox' %}">صندوق پشتیبانی{% if support_unread %} <span class="badge">{{ support_unread|fa }}</span>{% endif %}</a>{% endif %}
         <a href="{% url 'settings' %}">تنظیمات</a>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linkbtn">خروج</button></form></span>
     {% else %}
@@ -42,6 +44,26 @@
     <section class="main">{% block content %}{% endblock %}</section>
   </div>
 </div>
-{% if user.is_authenticated and sb and vapid_key %}<script src="{% static 'js/push.js' %}" defer data-key="{{ vapid_key }}" data-subscribe="{% url 'push_subscribe' %}" data-unsubscribe="{% url 'push_unsubscribe' %}" data-sw="{% url 'service_worker' %}" data-ping="{% url 'presence_ping' %}" data-leave="{% url 'presence_leave' %}" data-enabled="{% if user.notifications_enabled %}1{% else %}0{% endif %}"></script>{% endif %}
-</body>
+<footer class="site-foot">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <strong>پرسمان</strong>
+      <p>گفتگوی ساده و منظم میان دانشجو و استاد؛ هر پرسش یک برگه، هر پاسخ یک مهر.</p>
+    </div>
+    <div class="foot-card">
+      <h3>کمک لازم دارید؟</h3>
+      <p>اگر با سایت مشکلی دارید یا سؤالی هست، مستقیم با ادمین گفتگو کنید.</p>
+      {% if is_support_agent %}
+      <a class="btn red" href="{% url 'support_agent_inbox' %}"><span aria-hidden="true">🎧</span> صندوق پشتیبانی{% if support_unread %} <span class="badge on-red">{{ support_unread|fa }}</span>{% endif %}</a>
+      {% else %}
+      <a class="btn red" href="{% url 'support_chat' %}"><span aria-hidden="true">💬</span> ارتباط با پشتیبانی{% if support_unread %} <span class="badge on-red">{{ support_unread|fa }}</span>{% endif %}</a>
+      {% endif %}
+    </div>
+  </div>
+    <div class="foot-bar">
+    <span>© {% shamsi_year %} پرسمان</span>
+    <!-- <span class="credit">طراحی و توسعه با <span class="heart" aria-hidden="true">♥</span> توسط <a href="" target="_blank" rel="noopener">ابوالفضل علی پور</a></span> -->
+  </div>
+</footer>
+{% if user.is_authenticated and sb and vapid_key %}<script src="{% static 'js/push.js' %}" defer data-key="{{ vapid_key }}" data-subscribe="{% url 'push_subscribe' %}" data-unsubscribe="{% url 'push_unsubscribe' %}" data-sw="{% url 'service_worker' %}" data-ping="{% url 'presence_ping' %}" data-leave="{% url 'presence_leave' %}" data-enabled="{% if user.notifications_enabled %}1{% else %}0{% endif %}"></script>{% endif %}</body>
 </html>

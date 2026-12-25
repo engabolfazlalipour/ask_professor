@@ -1,0 +1,4 @@
+{% load jalali %}<article class="msg sheet {% if m.from_support %}prof{% else %}stud{% endif %}" data-id="{{ m.pk }}">
+  <header class="mh"><strong>{% if m.from_support %}پشتیبانی{% if agent_view %} ({{ m.sender.display_name }}){% endif %}{% else %}{{ m.sender.display_name }}{% endif %}{% if m.sender_id == me.pk %} (شما){% endif %}</strong><time>{{ m.created_at|shamsi }}</time></header>
+  <div class="mb">{{ m.body|linebreaksbr }}</div>
+</article>

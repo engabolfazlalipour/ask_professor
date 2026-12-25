@@ -16,7 +16,7 @@ class User(AbstractUser):
                                       help_text='استادهایی که از صفحه ثبت‌نام می‌آیند تا تأیید مدیر نمی‌توانند وارد شوند.')
     notifications_enabled = models.BooleanField('اعلان پیام جدید', default=True)
     last_seen = models.DateTimeField(null=True, blank=True, editable=False)
-    ostadyar_email = models.EmailField('ایمیل استادیار', unique=True, blank=True, editable=False)
+    porseman_email = models.EmailField('ایمیل استادیار', unique=True, blank=True, editable=False)
 
     @property
     def is_professor(self):
@@ -28,14 +28,14 @@ class User(AbstractUser):
 
     def _make_email(self):
         base = self.username.lower()
-        domain = settings.OSTADYAR_EMAIL_DOMAIN
+        domain = settings.PORSEMAN_EMAIL_DOMAIN
         candidate, n = f'{base}@{domain}', 1
-        while User.objects.filter(ostadyar_email=candidate).exclude(pk=self.pk).exists():
+        while User.objects.filter(porseman_email=candidate).exclude(pk=self.pk).exists():
             n += 1
             candidate = f'{base}{n}@{domain}'
         return candidate
 
     def save(self, *args, **kwargs):
-        if not self.ostadyar_email:
-            self.ostadyar_email = self._make_email()
+        if not self.porseman_email:
+            self.porseman_email = self._make_email()
         super().save(*args, **kwargs)

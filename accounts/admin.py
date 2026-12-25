@@ -6,12 +6,12 @@ from .models import User
 
 @admin.register(User)
 class RoleUserAdmin(UserAdmin):
-    fieldsets = UserAdmin.fieldsets + (('سامانه', {'fields': ('role', 'is_approved', 'student_id', 'ostadyar_email')}),)
+    fieldsets = UserAdmin.fieldsets + (('سامانه', {'fields': ('role', 'is_approved', 'student_id', 'porseman_email')}),)
     add_fieldsets = UserAdmin.add_fieldsets + ((None, {'fields': ('role', 'is_approved')}),)
-    readonly_fields = ('ostadyar_email',)
-    list_display = ('username', 'first_name', 'last_name', 'role', 'is_approved', 'ostadyar_email')
+    readonly_fields = ('porseman_email',)
+    list_display = ('username', 'first_name', 'last_name', 'role', 'is_approved', 'porseman_email')
     list_filter = ('role', 'is_approved')
-    search_fields = ('username', 'first_name', 'last_name', 'student_id', 'ostadyar_email')
+    search_fields = ('username', 'first_name', 'last_name', 'student_id', 'porseman_email')
     actions = ['approve']
 
     @admin.action(description='تأیید کاربران انتخاب‌شده')
