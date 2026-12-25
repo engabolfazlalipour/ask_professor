@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}در انتظار تأیید{% endblock %}
+{% block content %}
+<h1>ثبت‌نام انجام شد</h1>
+<div class="sheet form-sheet tilt-a">
+  <p><span class="stamp pending">در انتظار تأیید</span></p>
+  <p>حساب استاد شما بعد از تأیید مدیر سایت فعال می‌شود. بعد از آن می‌توانید با همین نام کاربری و رمز وارد شوید.</p>
+  <a class="btn" href="{% url 'login' %}">صفحه ورود</a>
+</div>
+{% endblock %}

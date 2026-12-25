@@ -1,0 +1,16 @@
+{% load jalali %}
+<article class="row{% if t.unread %} unread{% endif %}">
+  <form method="post" action="{% url 'ticket_toggle' t.pk 'starred' %}" class="star">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="starbtn{% if t.starred %} on{% endif %}" aria-pressed="{% if t.starred %}true{% else %}false{% endif %}" aria-label="ستاره‌دار کردن">{% if t.starred %}★{% else %}☆{% endif %}</button>
+  </form>
+  <div class="who2">{% if user.is_professor %}{{ t.student.display_name }}{% else %}{{ t.professor.display_name }}{% endif %}</div>
+  <div class="subj"><a class="stretch" href="{% url 'ticket_detail' t.pk %}"><span class="sj">{{ t.subject }}</span>{% if t.unread %}<span class="badge">{{ t.unread|fa }}</span>{% endif %}<span class="snip"> — {{ t.last_body|truncatechars:70 }}</span></a></div>
+  <div class="tags">{% if not grouped %}<span class="chip">{{ t.category.name }}</span>{% endif %}{% include 'partials/status.html' %}
+    <form method="post" action="{% url 'ticket_delete' t.pk %}" class="rowdel" onsubmit="return confirm('این تیکت فقط برای شما حذف شود؟ برای طرف مقابل باقی می‌ماند و برگشت ندارد.')">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="linkbtn" aria-label="حذف تیکت {{ t.subject }}">🗑 حذف</button>
+    </form>
+  </div>
+  <time class="when" datetime="{{ t.updated_at|date:'c' }}">{{ t.updated_at|shamsi_short }}</time>
+</article>

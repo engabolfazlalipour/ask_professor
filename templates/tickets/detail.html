@@ -1,0 +1,44 @@
+{% extends 'base.html' %}{% load jalali %}
+{% block title %}{{ t.subject }}{% endblock %}
+{% block content %}
+<div class="tbar">
+  <a href="{% url 'inbox' %}">→ بازگشت به صندوق</a>
+  <div class="acts">
+    <form method="post" action="{% url 'ticket_toggle' t.pk 'starred' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="linkbtn">{% if starred %}★ برداشتن ستاره{% else %}☆ ستاره‌دار کن{% endif %}</button></form>
+    <form method="post" action="{% url 'ticket_toggle' t.pk 'archived' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'inbox' %}"><button class="linkbtn">{% if archived %}بازگرداندن به صندوق{% else %}بایگانی{% endif %}</button></form>
+    <form method="post" action="{% url 'ticket_delete' t.pk %}" onsubmit="return confirm('این تیکت فقط برای شما حذف شود؟ برای طرف مقابل باقی می‌ماند و برگشت ندارد.')">{% csrf_token %}<input type="hidden" name="next" value="{% url 'inbox' %}"><button class="linkbtn">🗑 حذف تیکت</button></form>
+  </div>
+</div>
+<h1 class="title">{{ t.subject }} <small class="num">#{{ t.pk|fa }}</small></h1>
+<p class="meta2">
+  <span class="chip">{{ t.category.name }}</span> {% include 'partials/status.html' %}
+  <span>دانشجو: {{ t.student.display_name }}{% if me.is_professor and t.student.student_id %} (شماره دانشجویی {{ t.student.student_id|fa }}){% endif %}</span>
+  <span>استاد: {{ t.professor.display_name }}</span>
+  <span>ایمیل استادیار {{ other.display_name }}: <bdi dir="ltr">{{ other.ostadyar_email }}</bdi></span>
+</p>
+<div class="thread" id="thread" data-poll="{% url 'ticket_poll' t.pk %}" data-last="{{ last_id }}">
+  {% for m in msgs %}{% include 'partials/message.html' %}{% endfor %}
+</div>
+<p id="live" class="sr" role="status" aria-live="polite"></p>
+<form method="post" enctype="multipart/form-data" class="sheet reply tilt-a" id="reply">{% csrf_token %}
+  {% include 'partials/form_fields.html' %}
+  <button class="btn {% if me.is_professor %}red{% endif %}">ارسال پیام</button>
+</form>
+<script>
+(function () {
+  var th = document.getElementById('thread'), last = +th.dataset.last, url = th.dataset.poll;
+  setInterval(function () {
+    if (document.hidden) return;
+    fetch(url + '?after=' + last, {credentials: 'same-origin'})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.html) {
+          th.insertAdjacentHTML('beforeend', d.html);
+          last = d.last_id;
+          document.getElementById('live').textContent = 'پیام جدید رسید.';
+        }
+      }).catch(function () {});
+  }, 5000);
+})();
+</script>
+{% endblock %}

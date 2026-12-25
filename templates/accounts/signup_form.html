@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}ثبت‌نام {{ who }}{% endblock %}
+{% block content %}
+<h1>ثبت‌نام {{ who }}</h1>
+<form method="post" class="sheet form-sheet {{ tilt }}">{% csrf_token %}
+  {% include 'partials/form_fields.html' %}
+  <button class="btn">ساخت حساب</button>
+  <p class="meta"><a href="{% url 'signup' %}">برگشت به انتخاب نقش</a></p>
+</form>
+{% endblock %}

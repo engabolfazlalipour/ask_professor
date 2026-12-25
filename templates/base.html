@@ -1,0 +1,47 @@
+{% load static jalali %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}پرسش از استاد{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="wrap">
+  <header class="folder-bar">
+    <a class="brand" href="{% url 'inbox' %}">پرسش از استاد</a>
+    {% if user.is_authenticated %}
+      <span class="who">{{ user.display_name }}
+        <span class="mail" dir="ltr" title="ایمیل استادیار">{{ user.ostadyar_email }}</span>
+        <a href="{% url 'settings' %}">تنظیمات</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linkbtn">خروج</button></form></span>
+    {% else %}
+      <a class="tab" href="{% url 'login' %}">ورود</a>
+      <a class="tab" href="{% url 'signup' %}">ثبت‌نام</a>
+    {% endif %}
+  </header>
+  {% if messages %}<ul class="flash" role="status">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+  <div class="{% if sb %}shell{% else %}plain{% endif %}">
+    {% if sb %}
+    <aside class="side">
+      <a class="btn compose" href="{% url 'ticket_new' %}">✎ {% if user.is_professor %}پیام جدید{% else %}تیکت جدید{% endif %}</a>
+      <nav class="nav" aria-label="صندوق‌ها">
+        <a href="{% url 'inbox' %}" class="{% if sb.box == 'inbox' and not sb.cat_id %}on{% endif %}">صندوق{% if sb.unread %}<span class="badge">{{ sb.unread|fa }}</span>{% endif %}</a>
+        <a href="{% url 'box' 'unread' %}" class="{% if sb.box == 'unread' %}on{% endif %}">نخوانده</a>
+        <a href="{% url 'box' 'starred' %}" class="{% if sb.box == 'starred' %}on{% endif %}">ستاره‌دار{% if sb.starred %}<span class="count">{{ sb.starred|fa }}</span>{% endif %}</a>
+        <a href="{% url 'box' 'archived' %}" class="{% if sb.box == 'archived' %}on{% endif %}">آرشیو</a>
+      </nav>
+      {% if sb.cats %}
+      <h4 class="side-h">دسته‌بندی‌ها</h4>
+      <nav class="nav" aria-label="دسته‌بندی‌ها">
+        {% for c in sb.cats %}<a href="{% url 'inbox' %}?cat={{ c.id }}" class="{% if sb.cat_id == c.id %}on{% endif %}">{{ c.name }}{% if c.unread %}<span class="badge">{{ c.unread|fa }}</span>{% endif %}</a>{% endfor %}
+      </nav>
+      {% endif %}
+    </aside>
+    {% endif %}
+    <section class="main">{% block content %}{% endblock %}</section>
+  </div>
+</div>
+{% if user.is_authenticated and sb and vapid_key %}<script src="{% static 'js/push.js' %}" defer data-key="{{ vapid_key }}" data-subscribe="{% url 'push_subscribe' %}" data-unsubscribe="{% url 'push_unsubscribe' %}" data-sw="{% url 'service_worker' %}" data-ping="{% url 'presence_ping' %}" data-leave="{% url 'presence_leave' %}" data-enabled="{% if user.notifications_enabled %}1{% else %}0{% endif %}"></script>{% endif %}
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% load jalali %}
+{% block title %}{{ box_title }}{% endblock %}
+{% block content %}
+<h1 class="title">{{ box_title }}{% if user.is_professor and box == 'inbox' %} <small>بر اساس دسته‌بندی</small>{% endif %}</h1>
+<form method="get" class="filters" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="جستجو در موضوع، پیام‌ها و نام‌ها" aria-label="جستجو">
+  <select name="cat" aria-label="دسته‌بندی"><option value="">همه دسته‌ها</option>{% for c in categories %}<option value="{{ c.id }}" {% if cat == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+  <select name="status" aria-label="وضعیت"><option value="">همه وضعیت‌ها</option>{% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="btn">اعمال</button>
+</form>
+{% if tickets %}
+<div class="list sheet">
+  {% if grouped %}
+    {% regroup tickets by category as groups %}
+    {% for g in groups %}
+      <h2 class="grp">{{ g.grouper.name }} <small>{{ g.list|length|fa }} تیکت</small></h2>
+      {% for t in g.list %}{% include 'partials/row.html' %}{% endfor %}
+    {% endfor %}
+  {% else %}
+    {% for t in tickets %}{% include 'partials/row.html' %}{% endfor %}
+  {% endif %}
+</div>
+{% if page.has_other_pages %}
+<nav class="pager" aria-label="صفحه‌بندی">
+  {% if page.has_previous %}<a class="btn" href="?{{ qs_without_page }}&page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+  <span>صفحه {{ page.number|fa }} از {{ page.paginator.num_pages|fa }}</span>
+  {% if page.has_next %}<a class="btn" href="?{{ qs_without_page }}&page={{ page.next_page_number }}">بعدی</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty">{% if q or cat or status %}تیکتی با این فیلتر پیدا نشد.{% elif box == 'inbox' %}{% if user.is_professor %}هنوز تیکتی برای شما نیامده است.{% else %}هنوز تیکتی نساخته‌ای. <a href="{% url 'ticket_new' %}">اولین تیکتت را بنویس.</a>{% endif %}{% else %}اینجا چیزی نیست.{% endif %}</div>
+{% endif %}
+{% endblock %}

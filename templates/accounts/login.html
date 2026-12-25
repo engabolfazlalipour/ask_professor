@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}ورود{% endblock %}
+{% block content %}
+<h1>ورود</h1>
+<p class="lead">وارد شو تا تیکت‌هایت را ببینی.</p>
+{% if throttled %}<p class="errorlist">تعداد تلاش‌های ناموفق زیاد بوده است. چند دقیقه بعد دوباره امتحان کن.</p>{% endif %}
+<form method="post" class="sheet form-sheet tilt-b">{% csrf_token %}
+  {% include 'partials/form_fields.html' %}
+  <button class="btn">ورود</button>
+  <p class="meta">حساب نداری؟ <a href="{% url 'signup' %}">ثبت‌نام کن</a></p>
+</form>
+{% endblock %}

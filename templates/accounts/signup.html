@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}ثبت‌نام{% endblock %}
+{% block content %}
+<h1>ثبت‌نام</h1>
+<p class="lead">نقش خودت را انتخاب کن.</p>
+<div class="choose">
+  <a class="sheet tilt-a pick" href="{% url 'signup_student' %}"><h3>من دانشجو هستم</h3><p class="meta">تیکت می‌سازم و با استادم گفتگو می‌کنم. ثبت‌نام فوری است.</p></a>
+  <a class="sheet tilt-b pick" href="{% url 'signup_professor' %}"><h3>من استاد هستم</h3><p class="meta">به تیکت‌های دانشجوها پاسخ می‌دهم. حساب بعد از تأیید مدیر فعال می‌شود.</p></a>
+</div>
+<p class="meta">حساب داری؟ <a href="{% url 'login' %}">وارد شو</a></p>
+{% endblock %}

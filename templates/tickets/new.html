@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{% if user.is_professor %}پیام جدید{% else %}تیکت جدید{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if user.is_professor %}پیام جدید به دانشجو{% else %}تیکت جدید{% endif %}</h1>
+<p class="lead">{% if user.is_professor %}گفتگو در صندوق دانشجو می‌نشیند و او می‌تواند پاسخ بدهد.{% else %}فقط اساتید تأییدشده گیرنده تیکت می‌شوند. گفتگو بعد از ارسال همین‌جا ادامه پیدا می‌کند و تیکت بسته نمی‌شود.{% endif %}</p>
+<form method="post" enctype="multipart/form-data" class="sheet form-sheet tilt-a">{% csrf_token %}
+  {% include 'partials/form_fields.html' %}
+  <button class="btn">ارسال</button>
+</form>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% load jalali %}<article class="msg sheet {% if m.sender.is_professor %}prof{% else %}stud{% endif %}" data-id="{{ m.pk }}">
+  <header class="mh"><strong>{{ m.sender.display_name }}{% if m.sender_id == me.pk %} (شما){% endif %}</strong><time>{{ m.created_at|shamsi }}</time></header>
+  <div class="mb">{{ m.body|linebreaksbr }}</div>
+  {% if m.attachment %}<a class="att" href="{% url 'attachment' m.pk %}">📎 {{ m.original_name }}</a>{% endif %}
+</article>

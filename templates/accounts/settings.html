@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}تنظیمات{% endblock %}
+{% block content %}
+<h1>تنظیمات</h1>
+<div class="sheet form-sheet tilt-a">
+  <h3>اعلان پیام جدید</h3>
+  <p class="meta">وقتی در سایت هستی اعلان نمی‌آید. وقتی در سایت نیستی، حتی با بسته‌بودن مرورگر، اعلان ویندوز می‌آید.</p>
+  <form method="post">{% csrf_token %}
+    <div class="field">
+      <label class="check" for="{{ form.notifications_enabled.id_for_label }}">{{ form.notifications_enabled }} {{ form.notifications_enabled.label }}</label>
+      <span class="helptext">اگر خاموش باشد، هیچ اعلانی نمی‌آید.</span>
+    </div>
+    <button class="btn">ذخیره</button>
+  </form>
+  <hr class="sep">
+  <h3>این دستگاه</h3>
+  {% if vapid_key %}
+  <p>
+    <button type="button" class="btn" id="btn-push">فعال‌سازی</button>
+    <button type="button" class="btn red" id="btn-push-off">غیرفعال‌سازی</button>
+    <button type="button" class="btn" id="btn-push-test" data-url="{% url 'push_test' %}">تست اعلان</button>
+  </p>
+  <p id="push-status" class="meta" role="status"></p>
+  {% else %}
+  <p class="meta">اعلان هنوز فعال نشده است: مدیر سایت باید کلیدهای اعلان (VAPID) را در فایل .env تنظیم کند.</p>
+  {% endif %}
+</div>
+{% if vapid_key %}
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+  var P = window.AskPush, st = document.getElementById('push-status');
+  if (!P) { st.textContent = 'اسکریپت اعلان بارگذاری نشد. صفحه را با Ctrl+F5 دوباره باز کن.'; return; }
+  function show() {
+    P.state().then(function (s) {
+      st.textContent = s === 'on' ? 'اعلان روی این دستگاه فعال است.'
+        : s === 'denied' ? 'اعلان در مرورگر بلاک شده است. از آیکن قفل کنار آدرس آن را آزاد کن.'
+        : s === 'unsupported' ? 'این مرورگر اعلان پس‌زمینه را پشتیبانی نمی‌کند. در آیفون ابتدا سایت را به صفحه اصلی اضافه کن.'
+        : 'اعلان روی این دستگاه فعال نیست.';
+    });
+  }
+  document.getElementById('btn-push').onclick = function () {
+    P.enable().then(show).catch(function (e) { st.textContent = 'فعال نشد: ' + (e && e.message ? e.message : e); });
+  };
+  document.getElementById('btn-push-off').onclick = function () { P.disable().then(show); };
+  document.getElementById('btn-push-test').onclick = function (ev) {
+    st.textContent = 'در حال ارسال تست…';
+    P.post(ev.target.dataset.url).then(function (r) { return r.json(); }).then(function (d) {
+      st.textContent = d.sent ? 'تست ارسال شد؛ تا چند ثانیه دیگر باید اعلان را ببینی.'
+        : d.error === 'no_keys' ? 'کلیدهای VAPID روی سرور تنظیم نشده‌اند.'
+        : 'ارسال ناموفق بود. یا اعلان این دستگاه فعال نیست، یا سرور به سرویس اعلان مرورگر دسترسی ندارد (جزئیات در ترمینال سرور).';
+    }).catch(function () { st.textContent = 'خطا در ارتباط با سرور.'; });
+  };
+  show();
+});
+</script>
+{% endif %}
+{% endblock %}

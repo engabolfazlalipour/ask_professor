@@ -1,0 +1,8 @@
+django>=5.0
+jdatetime>=5.0
+django-environ>=0.11
+pywebpush>=2.0
+gunicorn>=22.0
+whitenoise>=6.6
+# برای PostgreSQL:
+# psycopg[binary]>=3.1
